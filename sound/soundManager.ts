@@ -1,13 +1,15 @@
 // soundManager.ts
-import { Audio } from 'expo-av';
+import { createAudioPlayer, type AudioPlayer } from 'expo-audio';
 
-export const playSound = async (name: 'click' | 'correct' | 'incorrect' = 'click', setSound: (sound: Audio.Sound | null) => void) => {
-    const sounds = {
-        click: require('../assets/sounds/click.wav'),
-        correct: require('../assets/sounds/correct.mp3'),
-        incorrect: require('../assets/sounds/incorrect.wav'),
-    };
-    const { sound } = await Audio.Sound.createAsync(sounds[name]);
-    setSound(sound);
-    await sound.playAsync();
+const sounds = {
+    click: require('../assets/sounds/click.wav'),
+    correct: require('../assets/sounds/correct.mp3'),
+    incorrect: require('../assets/sounds/incorrect.wav'),
+};
+
+// El reproductor se libera en useOperationManagement cuando lo reemplaza el siguiente.
+export const playSound = async (name: keyof typeof sounds = 'click', setSound: (sound: AudioPlayer | null) => void) => {
+    const player = createAudioPlayer(sounds[name]);
+    setSound(player);
+    player.play();
 };

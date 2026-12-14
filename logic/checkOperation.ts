@@ -1,6 +1,5 @@
 import {IconDefinition} from "@fortawesome/fontawesome-svg-core";
 import {playSound} from "@/sound/soundManager";
-import {Audio} from "expo-av";
 import {Operation} from "@/interfaces/Operation";
 import {calculateResult} from "@/logic/calculatorLogic";
 import Toast from "react-native-toast-message";

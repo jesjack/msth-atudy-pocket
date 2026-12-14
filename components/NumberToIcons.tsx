@@ -16,7 +16,6 @@ import {
     fa9,
     faE, faPlus, faPlusMinus, faInfinity
 } from '@fortawesome/free-solid-svg-icons';
-import NamedStyles = StyleSheet.NamedStyles;
 
 interface NumberToIconsProps {
     number: number;

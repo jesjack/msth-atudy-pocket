@@ -1,7 +1,7 @@
 import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import { Operation } from '@/interfaces/Operation'; // Asegúrate de ajustar la ruta de Operation
 import useStateStorage from '@/interfaces/UseState';
-import { Audio } from 'expo-av';
+import type { AudioPlayer } from 'expo-audio';
 import { faPlus } from "@fortawesome/free-solid-svg-icons";
 import { genOpGen } from "@/logic/generateOperation";
 import Confetti from "react-native-confetti";
@@ -25,7 +25,7 @@ const useOperationManagement = () => {
     const [ inputValue, getInputValue, setInputValue ] = useStateStorage<string>('');
     const [ pass, getPass, setPass ] = useStateStorage<boolean>(false);
     const [ explosion, getExplosion, setExplosion ] = useStateStorage<Confetti | null>(null);
-    const [ sound, _, setSound ] = useStateStorage<Audio.Sound | null>(null);
+    const [ sound, _, setSound ] = useStateStorage<AudioPlayer | null>(null);
     const [ experience, getExperience, setExperience ] = useStateStorage<number>(0, 'experience');
     const [ capInfinity, getCapInfinity, setCapInfinity ] = useStateStorage<boolean>(false, 'capInfinity');
 
@@ -40,7 +40,7 @@ const useOperationManagement = () => {
     useEffect(() => {
         return () => {
             if (sound) {
-                sound.unloadAsync().catch(err => console.error('Error unloading sound', err));
+                sound.remove();
             }
         };
     }, [sound]);
