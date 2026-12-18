@@ -1,10 +1,6 @@
-import {IconDefinition} from "@fortawesome/fontawesome-svg-core";
 import {playSound} from "@/sound/soundManager";
 import {Operation} from "@/interfaces/Operation";
 import {calculateResult} from "@/logic/calculatorLogic";
-import Toast from "react-native-toast-message";
-import Confetti from "react-native-confetti";
-import {faDivide, faMinus, faXmark} from "@fortawesome/free-solid-svg-icons";
 import {Achievement, achievements} from "@/constants/achievements";
 
 export function handlePressGen(
@@ -22,24 +18,19 @@ export function handlePressGen(
         currentOperation, getCurrentOperation, setCurrentOperation,
         inputValue, getInputValue, setInputValue,
         pass, getPass, setPass,
-        explosion, getExplosion, setExplosion,
         generateNewOperation
     } = useOperationManagement;
 
-    return (icon: IconDefinition | 'capInfinity') => {
+    // key: '0'-'9', '.', '-' o 'capInfinity'
+    return (key: string) => {
         playSound('click', setSound).then();
 
-        if (icon === 'capInfinity') {
+        if (key === 'capInfinity') {
             setInputValue('±∞');
             return;
         }
 
-        const symbolMap: { [key: string]: string } = {
-            minus: '-',
-            'circle-dot': '.',
-            '0': '0', '1': '1', '2': '2', '3': '3', '4': '4', '5': '5', '6': '6', '7': '7', '8': '8', '9': '9',
-        };
-        const symbol = symbolMap[icon.iconName] || '';
+        const symbol = /^[0-9.-]$/.test(key) ? key : '';
         const newValue = getInputValue() + symbol;
         const result = calculateResult(getCurrentOperation());
         setInputValue(newValue.toString());
@@ -50,18 +41,16 @@ export function handlePressGen(
     };
 }
 
-function achievementToast(achievement: Achievement) {
-    Toast.show({
-        type: 'success',
-        text1: 'Logro desbloqueado',
-        text2: achievement.name,
-        visibilityTime: 2000,
-        position: 'bottom',
-    });
+// La interfaz decide cómo mostrar cada resultado.
+export interface CheckEffects {
+    onCorrect: (xp: number) => void;
+    onWrong: () => void;
+    onAchievement: (achievement: Achievement) => void;
 }
 
 export function checkOpGen(
-    useOperationManagement: ReturnType<typeof import('@/hooks/useOperationManagement').default>
+    useOperationManagement: ReturnType<typeof import('@/hooks/useOperationManagement').default>,
+    effects: CheckEffects
 ) {
     const {
         setSound,
@@ -73,7 +62,7 @@ export function checkOpGen(
         getCapInfinity, setCapInfinity,
         getCurrentOperation, setCurrentOperation,
         getInputValue, setInputValue,
-        setPass, getExplosion,
+        setPass,
         generateNewOperation,
         getUnlockedAchievements, setUnlockedAchievements
     } = useOperationManagement;
@@ -85,12 +74,14 @@ export function checkOpGen(
                 playSound('correct', setSound).then();
                 setInputValue('');
                 setExperience(getExperience() + 50);
+                effects.onCorrect(50);
                 setSolvedOperations([...getSolvedOperations(), getCurrentOperation()]);
                 setMaxValue(getMaxValue() + 1);
                 setCurrentOperation(generateNewOperation());
                 setCapInfinity(getCurrentOperation().bValue === 0 && getCurrentOperation().operationIcon.iconName === 'divide');
                 return;
             }
+            effects.onWrong();
             playSound('incorrect', setSound).then(() => setExperience(getExperience() - 1));
             return;
         }
@@ -98,8 +89,10 @@ export function checkOpGen(
         const result = calculateResult(getCurrentOperation());
         const resultValue = Number(result.value.toFixed(1));
         const inputValueValue = Number(parseFloat(getInputValue()).toFixed(1));
-        if (inputValueValue !== resultValue)
+        if (inputValueValue !== resultValue) {
+            effects.onWrong();
             return playSound('incorrect', setSound).then(() => setExperience(getExperience() - 1));
+        }
         playSound('correct', setSound).then();
         setInputValue('');
         setExperience(getExperience() + result.xp);
@@ -113,23 +106,14 @@ export function checkOpGen(
             }
         }
 
-        const explosion = getExplosion();
-        if (explosion) explosion.startConfetti();
         setPass(false);
-
-        Toast.show({
-            type: 'success',
-            text1: 'Correcto',
-            text2: `+${result.xp} XP`,
-            visibilityTime: 1000,
-            position: 'bottom',
-        });
+        effects.onCorrect(result.xp);
 
         const unlockedAchievements = getUnlockedAchievements();
         achievements.filter(achievement => !unlockedAchievements.includes(achievement.id)).forEach(achievement => {
             if (achievement.validationFunction(useOperationManagement)) {
                 setUnlockedAchievements([...unlockedAchievements, achievement.id]);
-                achievementToast(achievement);
+                effects.onAchievement(achievement);
             }
         });
 

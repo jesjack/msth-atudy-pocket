@@ -4,7 +4,6 @@ import useStateStorage from '@/interfaces/UseState';
 import type { AudioPlayer } from 'expo-audio';
 import { faPlus } from "@fortawesome/free-solid-svg-icons";
 import { genOpGen } from "@/logic/generateOperation";
-import Confetti from "react-native-confetti";
 import { useEffect, useRef } from 'react';
 import useGenOpParams from './useGenOpParams';
 
@@ -24,7 +23,6 @@ const useOperationManagement = () => {
     const [ currentOperation, getCurrentOperation, setCurrentOperation ] = useStateStorage<Operation>(generateNewOperation());
     const [ inputValue, getInputValue, setInputValue ] = useStateStorage<string>('');
     const [ pass, getPass, setPass ] = useStateStorage<boolean>(false);
-    const [ explosion, getExplosion, setExplosion ] = useStateStorage<Confetti | null>(null);
     const [ sound, _, setSound ] = useStateStorage<AudioPlayer | null>(null);
     const [ experience, getExperience, setExperience ] = useStateStorage<number>(0, 'experience');
     const [ capInfinity, getCapInfinity, setCapInfinity ] = useStateStorage<boolean>(false, 'capInfinity');
@@ -56,7 +54,6 @@ const useOperationManagement = () => {
         currentOperation, getCurrentOperation, setCurrentOperation,
         inputValue, getInputValue, setInputValue,
         pass, getPass, setPass,
-        explosion, getExplosion, setExplosion,
         generateNewOperation,
         unlockedAchievements, getUnlockedAchievements, setUnlockedAchievements
     };

@@ -18,3 +18,5 @@ web-build/
 
 expo-env.d.ts
 # @end expo-cli
+# CanvasKit para Skia en web (se copia en postinstall)
+public/canvaskit.wasm
